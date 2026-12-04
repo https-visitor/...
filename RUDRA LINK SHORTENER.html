@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RudraLink Studio — Smart URL Shortener & Static HTML Host</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- QRCode.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --bg-main: #06080d;
+            --bg-card: rgba(15, 20, 32, 0.72);
+            --bg-elevated: rgba(24, 31, 48, 0.85);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(139, 92, 246, 0.6);
+            
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --primary-glow: rgba(139, 92, 246, 0.35);
+            
+            --accent: #06b6d4;
+            --accent-glow: rgba(6, 182, 212, 0.25);
+            
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-main);
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.12) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+        /* Layout Container */
+        .app-shell {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 22px;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            margin-bottom: 28px;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .brand-text h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-text span {
+            font-size: 0.72rem;
+            color: var(--accent);
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            display: block;
+            margin-top: -2px;
+        }
+
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #c4b5fd;
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+            padding: 7px 14px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fff;
+        }
+
+        /* Login Screen */
+        .login-wrapper {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 36px 30px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .login-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px var(--primary-glow);
+        }
+
+        .login-card h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        /* Analytics Overview Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-info span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-info h3 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon.purple { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+        .stat-icon.cyan { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
+        .stat-icon.emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+
+        /* Main Workspace Two-Column Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.4);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Mode Switcher Tabs */
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 5px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 20px;
+        }
+
+        .mode-tab {
+            padding: 10px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .mode-tab.active {
+            background: var(--bg-elevated);
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 13px 15px;
+            background: rgba(6, 8, 13, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.92rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-box:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+        }
+
+        .input-box::placeholder {
+            color: var(--text-dim);
+        }
+
+        textarea.code-editor {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            min-height: 165px;
+            resize: vertical;
+            tab-size: 2;
+        }
+
+        /* File Dropzone */
+        .file-drop-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(139, 92, 246, 0.06);
+            border: 1px dashed rgba(139, 92, 246, 0.35);
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .file-drop-bar:hover {
+            background: rgba(139, 92, 246, 0.12);
+            border-color: var(--primary);
+        }
+
+        .file-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #c4b5fd;
+            cursor: pointer;
+        }
+
+        .file-name-badge {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Slug Input Group */
+        .slug-wrapper {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .slug-prefix-box {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            background: rgba(6, 8, 13, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .slug-prefix-box:focus-within {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+        }
+
+        .slug-prefix {
+            padding: 0 12px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            border-right: 1px solid var(--border-subtle);
+            user-select: none;
+        }
+
+        .slug-prefix-box input {
+            border: none;
+            background: transparent;
+            padding: 13px 12px;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+        }
+
+        .btn-auto {
+            padding: 0 16px;
+            background: rgba(6, 182, 212, 0.15);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            color: #22d3ee;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-auto:hover {
+            background: rgba(6, 182, 212, 0.25);
+            transform: translateY(-1px);
+        }
+
+        /* Primary Submit Buttons */
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), #6d28d9);
+            border: none;
+            border-radius: var(--radius-md);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px -4px var(--primary-glow);
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -4px rgba(139, 92, 246, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-ghost-sm {
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: 0.2s;
+        }
+
+        .btn-ghost-sm:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        /* History & Search Section */
+        .search-filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-input-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+            width: 16px;
+            height: 16px;
+        }
+
+        .search-input-wrap input {
+            padding-left: 36px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            font-size: 0.85rem;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .link-item {
+            background: rgba(10, 14, 23, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .link-item:hover {
+            border-color: rgba(139, 92, 246, 0.35);
+            background: rgba(15, 20, 32, 0.9);
+        }
+
+        .link-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .slug-badge-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .slug-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .slug-title:hover {
+            color: var(--accent);
+        }
+
+        .type-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 99px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .type-pill.url {
+            background: rgba(6, 182, 212, 0.15);
+            color: #22d3ee;
+            border: 1px solid rgba(6, 182, 212, 0.25);
+        }
+
+        .type-pill.html {
+            background: rgba(139, 92, 246, 0.15);
+            color: #c4b5fd;
+            border: 1px solid rgba(139, 92, 246, 0.25);
+        }
+
+        .metrics-pills {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .metric-chip {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .metric-chip.today {
+            background: rgba(244, 63, 94, 0.15);
+            color: #fb7185;
+        }
+
+        .metric-chip.total {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+
+        .link-destination {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 10px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .link-meta-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .timestamp-text {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .icon-btn:hover { background: rgba(255, 255, 255, 0.1); }
+        .icon-btn.copy:hover { border-color: var(--accent); color: var(--accent); }
+        .icon-btn.qr:hover { border-color: #a78bfa; color: #a78bfa; }
+        .icon-btn.edit:hover { border-color: var(--warning); color: var(--warning); }
+        .icon-btn.del:hover { border-color: var(--danger); color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: var(--text-dim);
+        }
+
+        .empty-state i {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        /* Toast Notification System */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: #131926;
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--primary);
+            color: #fff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.25s ease forwards;
+            max-width: 340px;
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.info { border-left-color: var(--accent); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Modal Overlay (QR Code & Preview) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 5, 8, 0.82);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: #111623;
+            border: 1px solid var(--border-subtle);
+            border-radius: 22px;
+            padding: 28px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: none;
+            color: var(--text-muted);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
+
+        #qrcode-box {
+            background: #fff;
+            padding: 16px;
+            border-radius: 16px;
+            display: inline-block;
+            margin: 18px 0;
+        }
+
+        /* Full Screen Pure Black Redirect Overlay */
+        #redirect-ui {
+            position: fixed;
+            inset: 0;
+            background: #05070b;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            color: #fff;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(139, 92, 246, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hidden { display: none !important; }
+
+        /* Responsive Adjustments */
+        @media (max-width: 860px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            .stat-card {
+                padding: 14px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .stat-icon {
+                width: 36px;
+                height: 36px;
+            }
+            .stat-info h3 {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 12px 16px;
+            }
+            .brand-text span { display: none; }
+            .card-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .icon-btn {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-ui" class="login-wrapper hidden">
+        <div class="login-card">
+            <div class="login-icon">
+                <i data-lucide="zap" size="28" color="#fff"></i>
+            </div>
+            <h2>RudraLink Studio</h2>
+            <p>Create short links, host instant HTML pages, and track real-time analytics.</p>
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Workspace Username</label>
+                <input type="text" id="usernameField" class="input-box" placeholder="e.g. @rudra_dev" onkeypress="if(event.key==='Enter') handleLogin()">
+            </div>
+            <button class="btn-primary" onclick="handleLogin()">
+                <span>Enter Workspace</span>
+                <i data-lucide="arrow-right" size="18"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Dashboard App -->
+    <div id="dashboard-ui" class="app-shell hidden">
+        <!-- Navbar -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i data-lucide="link-2" size="20"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>RudraLink Studio</h1>
+                    <span>URL Shortener & HTML Cloud</span>
+                </div>
+            </div>
+            <div class="user-controls">
+                <div class="user-pill">
+                    <i data-lucide="user" size="14"></i>
+                    <span id="userTag">@user</span>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()" title="Sign Out">
+                    <i data-lucide="log-out" size="14"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Real-Time KPI Summary -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span>Total Active Links</span>
+                    <h3 id="statTotalLinks">0</h3>
+                </div>
+                <div class="stat-icon purple">
+                    <i data-lucide="layers" size="22"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span>Clicks Today</span>
+                    <h3 id="statTodayClicks">0</h3>
+                </div>
+                <div class="stat-icon cyan">
+                    <i data-lucide="trending-up" size="22"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span>Lifetime Traffic</span>
+                    <h3 id="statLifetimeClicks">0</h3>
+                </div>
+                <div class="stat-icon emerald">
+                    <i data-lucide="bar-chart-3" size="22"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workspace Two-Column Layout -->
+        <main class="workspace-grid">
+            
+            <!-- Left Panel: Link & HTML Creator -->
+            <section class="panel-card">
+                <div class="panel-header">
+                    <h2 class="panel-title" id="formTitle">
+                        <i data-lucide="sparkles" size="18" color="#8b5cf6"></i>
+                        <span>Create New Short Link</span>
+                    </h2>
+                </div>
+
+                <!-- Mode Switcher Tabs -->
+                <div class="mode-tabs">
+                    <button type="button" class="mode-tab active" id="tabUrl" onclick="switchMode('url')">
+                        <i data-lucide="globe" size="16"></i>
+                        <span>Redirect URL</span>
+                    </button>
+                    <button type="button" class="mode-tab" id="tabHtml" onclick="switchMode('html')">
+                        <i data-lucide="code-2" size="16"></i>
+                        <span>Host HTML Page</span>
+                    </button>
+                </div>
+
+                <!-- Mode 1: URL Input -->
+                <div id="urlModeSection" class="form-group">
+                    <label class="form-label">
+                        <span>Destination URL</span>
+                        <span style="font-size: 0.72rem; color: var(--text-dim);">HTTPS recommended</span>
+                    </label>
+                    <input type="url" id="longUrl" class="input-box" placeholder="https://example.com/your-long-page">
+                </div>
+
+                <!-- Mode 2: HTML Input & File Upload -->
+                <div id="htmlModeSection" class="form-group hidden">
+                    <div class="form-label">
+                        <span>HTML Source Code</span>
+                        <div style="display: flex; gap: 6px;">
+                            <button type="button" class="btn-ghost-sm" onclick="insertBoilerplate()">
+                                <i data-lucide="file-code" size="12"></i> Template
+                            </button>
+                            <button type="button" class="btn-ghost-sm" onclick="previewCurrentHtml()">
+                                <i data-lucide="eye" size="12"></i> Live Preview
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="file-drop-bar">
+                        <label for="htmlFile" class="file-upload-btn">
+                            <i data-lucide="upload-cloud" size="16"></i>
+                            <span>Upload .html file</span>
+                        </label>
+                        <input type="file" id="htmlFile" accept=".html,.htm" class="hidden" onchange="handleFileUpload(event)">
+                        <span id="fileNameDisplay" class="file-name-badge">No file selected</span>
+                    </div>
+
+                    <textarea id="htmlCodeInput" class="input-box code-editor" placeholder="<!DOCTYPE html>&#10;<html>&#10;<head><title>My Page</title></head>&#10;<body>&#10;  <h1>Hello World!</h1>&#10;</body>&#10;</html>"></textarea>
+                </div>
+
+                <!-- Custom Slug Input -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <span>Custom Back-Half (Slug)</span>
+                        <span style="font-size: 0.72rem; color: var(--text-dim);">Letters, numbers, hyphens</span>
+                    </label>
+                    <div class="slug-wrapper">
+                        <div class="slug-prefix-box">
+                            <span class="slug-prefix">#</span>
+                            <input type="text" id="customSlug" placeholder="my-link">
+                        </div>
+                        <button type="button" class="btn-auto" onclick="generateRandomSlug()" title="Generate Random Slug">
+                            <i data-lucide="shuffle" size="15"></i>
+                            <span>Auto</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="mainBtn" class="btn-primary" onclick="createNewLink()">
+                    <i data-lucide="rocket" size="18"></i>
+                    <span>Publish Link</span>
+                </button>
+                <button id="cancelEdit" class="btn-secondary hidden" onclick="resetForm()">Cancel Editing</button>
+            </section>
+
+            <!-- Right Panel: Link History & Analytics -->
+            <section class="panel-card">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i data-lucide="folder-kanban" size="18" color="#06b6d4"></i>
+                        <span>Your Managed Links</span>
+                    </h2>
+                    <span id="filteredCount" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">0 items</span>
+                </div>
+
+                <div class="search-filter-bar">
+                    <div class="search-input-wrap">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="searchInput" class="input-box" placeholder="Search by slug or destination URL..." oninput="renderHistoryList()">
+                    </div>
+                </div>
+
+                <div id="historyContainer" class="history-list">
+                    <!-- Dynamic Link Cards Rendered Here -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Full-Screen Redirect Loader -->
+    <div id="redirect-ui" class="hidden">
+        <div class="spinner"></div>
+        <p style="font-size: 0.9rem; color: var(--text-muted); letter-spacing: 0.03em;">Redirecting securely...</p>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQrModal()">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeQrModal()">
+                <i data-lucide="x" size="18"></i>
+            </button>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 4px;">QR Code Ready</h3>
+            <p id="qrSlugLabel" style="font-size: 0.82rem; color: var(--accent); font-family: 'JetBrains Mono', monospace;">#slug</p>
+            <div id="qrcode-box"></div>
+            <button class="btn-primary" onclick="downloadQrCode()">
+                <i data-lucide="download" size="16"></i>
+                <span>Download PNG</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js";
+        import { getDatabase, ref, set, get, update, remove, onValue } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBjv193gNBhYKjXxk9Q4iHXqcVTHeD9IXM",
+            authDomain: "watch-1b375.firebaseapp.com",
+            databaseURL: "https://watch-1b375-default-rtdb.firebaseio.com",
+            projectId: "watch-1b375",
+            storageBucket: "watch-1b375.firebasestorage.app",
+            messagingSenderId: "963767546203",
+            appId: "1:963767546203:web:7788de1edf0a15c5a36a7e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let user = localStorage.getItem('active_username');
+        let editingSlug = null;
+        let currentMode = 'url'; // 'url' | 'html'
+        let cachedUserLinks = [];
+        let currentQrSlug = '';
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --- Toast Notification Helper ---
+        window.showToast = (message, type = 'info') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let iconName = 'info';
+            if (type === 'success') iconName = 'check-circle-2';
+            if (type === 'error') iconName = 'alert-circle';
+
+            toast.innerHTML = `<i data-lucide="${iconName}" size="18"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        };
+
+        const getTodayKey = () => {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+
+        // --- Redirection & Hosted HTML Execution Engine ---
+        const hashID = window.location.hash.substring(1);
+
+        if (hashID) {
+            document.getElementById('redirect-ui').classList.remove('hidden');
+
+            get(ref(db, 'links/' + hashID)).then(async (snap) => {
+                if (snap.exists()) {
+                    const data = snap.val();
+                    const todayKey = getTodayKey();
+
+                    const updates = {};
+                    updates['links/' + hashID + '/clicks'] = (data.clicks || 0) + 1;
+                    updates['links/' + hashID + '/dailyStats/' + todayKey] = ((data.dailyStats && data.dailyStats[todayKey]) || 0) + 1;
+
+                    await update(ref(db), updates);
+                    const targetUrl = data.url;
+
+                    setTimeout(() => {
+                        if (targetUrl.startsWith('data:text/html')) {
+                            try {
+                                const base64Code = targetUrl.split(',')[1];
+                                const decodedHtml = decodeURIComponent(escape(atob(base64Code)));
+                                document.open();
+                                document.write(decodedHtml);
+                                document.close();
+                            } catch (e) {
+                                alert("Error rendering hosted HTML document.");
+                            }
+                        } else {
+                            window.location.replace(targetUrl);
+                        }
+                    }, 120);
+                } else {
+                    alert("This short link does not exist or has been removed.");
+                    window.location.href = window.location.origin + window.location.pathname;
+                }
+            }).catch(() => {
+                alert("Network or Database connection error.");
+            });
+        } else if (!user) {
+            document.getElementById('login-ui').classList.remove('hidden');
+        } else {
+            startApp();
+        }
+
+        // --- Mode Switcher (URL vs HTML) ---
+        window.switchMode = (mode) => {
+            currentMode = mode;
+            const tabUrl = document.getElementById('tabUrl');
+            const tabHtml = document.getElementById('tabHtml');
+            const urlSection = document.getElementById('urlModeSection');
+            const htmlSection = document.getElementById('htmlModeSection');
+
+            if (mode === 'url') {
+                tabUrl.classList.add('active');
+                tabHtml.classList.remove('active');
+                urlSection.classList.remove('hidden');
+                htmlSection.classList.add('hidden');
+            } else {
+                tabHtml.classList.add('active');
+                tabUrl.classList.remove('active');
+                htmlSection.classList.remove('hidden');
+                urlSection.classList.add('hidden');
+            }
+        };
+
+        // --- HTML Utilities ---
+        window.insertBoilerplate = () => {
+            const template = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hosted Page</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #0f172a; color: #f8fafc; }
+    .card { padding: 2rem; border-radius: 1rem; background: #1e293b; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hello from RudraLink!</h1>
+    <p>This static page is hosted instantly.</p>
+  </div>
+</body>
+</html>`;
+            document.getElementById('htmlCodeInput').value = template;
+            showToast("HTML5 boilerplate inserted", "info");
+        };
+
+        window.previewCurrentHtml = () => {
+            const code = document.getElementById('htmlCodeInput').value.trim();
+            if (!code) return showToast("Paste or upload HTML code first", "error");
+            const blob = new Blob([code], { type: 'text/html' });
+            const previewUrl = URL.createObjectURL(blob);
+            window.open(previewUrl, '_blank');
+        };
+
+        window.handleFileUpload = (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('fileNameDisplay').innerText = file.name;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('htmlCodeInput').value = e.target.result;
+                showToast(`Loaded "${file.name}"`, "success");
+            };
+            reader.readAsText(file);
+        };
+
+        // --- Random Slug Generator ---
+        window.generateRandomSlug = () => {
+            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < 6; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('customSlug').value = result;
+        };
+
+        // --- Authentication ---
+        window.handleLogin = () => {
+            let name = document.getElementById('usernameField').value.trim();
+            if (name.length < 3) return showToast("Username must be at least 3 characters", "error");
+            const formatted = name.startsWith('@') ? name : '@' + name;
+            localStorage.setItem('active_username', formatted);
+            location.reload();
+        };
+
+        window.handleLogout = () => {
+            localStorage.removeItem('active_username');
+            location.reload();
+        };
+
+        function startApp() {
+            document.getElementById('dashboard-ui').classList.remove('hidden');
+            document.getElementById('userTag').innerText = user;
+            loadHistory();
+        }
+
+        // --- Create or Update Link ---
+        window.createNewLink = async () => {
+            const url = document.getElementById('longUrl').value.trim();
+            const htmlCode = document.getElementById('htmlCodeInput').value.trim();
+            const rawSlug = document.getElementById('customSlug').value.trim().toLowerCase();
+            const slug = rawSlug.replace(/[^a-z0-9-]/g, '');
+
+            if (currentMode === 'url') {
+                if (!url) return showToast("Please enter a valid target URL", "error");
+                if (!/^https?:\/\//i.test(url)) return showToast("URL must start with http:// or https://", "error");
+            } else {
+                if (!htmlCode) return showToast("Please paste or upload HTML code", "error");
+            }
+
+            if (!slug) return showToast("Please enter or generate a custom slug", "error");
+
+            let finalUrl = url;
+            if (currentMode === 'html') {
+                if (htmlCode.length > 50000000) return showToast("HTML size exceeds limit", "error");
+                finalUrl = "data:text/html;base64," + btoa(unescape(encodeURIComponent(htmlCode)));
+            }
+
+            const btn = document.getElementById('mainBtn');
+            btn.disabled = true;
+
+            try {
+                if (slug !== editingSlug) {
+                    const checkSnap = await get(ref(db, 'links/' + slug));
+                    if (checkSnap.exists()) {
+                        btn.disabled = false;
+                        return showToast(`Slug "#${slug}" is already taken!`, "error");
+                    }
+                }
+
+                const nowStr = new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+                const payload = {
+                    url: finalUrl,
+                    owner: user,
+                    clicks: 0,
+                    dailyStats: {},
+                    created: nowStr,
+                    updated: editingSlug ? nowStr : "Never"
+                };
+
+                if (editingSlug) {
+                    const oldData = await get(ref(db, 'links/' + editingSlug));
+                    if (oldData.exists()) {
+                        payload.clicks = oldData.val().clicks || 0;
+                        payload.dailyStats = oldData.val().dailyStats || {};
+                        payload.created = oldData.val().created;
+                    }
+                    if (editingSlug !== slug) {
+                        await remove(ref(db, 'links/' + editingSlug));
+                    }
+                }
+
+                await set(ref(db, 'links/' + slug), payload);
+                showToast(editingSlug ? "Link updated successfully!" : "Short link published!", "success");
+                resetForm();
+            } catch (e) {
+                showToast("Database error while saving link", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        // --- Load & Compute Real-Time Analytics ---
+        function loadHistory() {
+            onValue(ref(db, 'links'), (snap) => {
+                const data = snap.val();
+                cachedUserLinks = [];
+                
+                let totalLinksCount = 0;
+                let todayClicksSum = 0;
+                let lifetimeClicksSum = 0;
+                const todayKey = getTodayKey();
+
+                if (data) {
+                    Object.keys(data).reverse().forEach(id => {
+                        if (data[id].owner === user) {
+                            const item = data[id];
+                            const todayClicks = (item.dailyStats && item.dailyStats[todayKey]) ? item.dailyStats[todayKey] : 0;
+                            const totalClicks = item.clicks || 0;
+
+                            totalLinksCount++;
+                            todayClicksSum += todayClicks;
+                            lifetimeClicksSum += totalClicks;
+
+                            cachedUserLinks.push({
+                                id,
+                                ...item,
+                                todayClicks,
+                                totalClicks
+                            });
+                        }
+                    });
+                }
+
+                // Update Top KPI Cards
+                document.getElementById('statTotalLinks').innerText = totalLinksCount;
+                document.getElementById('statTodayClicks').innerText = todayClicksSum;
+                document.getElementById('statLifetimeClicks').innerText = lifetimeClicksSum;
+
+                renderHistoryList();
+            });
+        }
+
+        // --- Render Filtered Link Cards ---
+        window.renderHistoryList = () => {
+            const container = document.getElementById('historyContainer');
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            const filtered = cachedUserLinks.filter(item => {
+                const isHtml = item.url.startsWith('data:text/html');
+                const targetText = isHtml ? 'html webpage' : item.url.toLowerCase();
+                return item.id.toLowerCase().includes(query) || targetText.includes(query);
+            });
+
+            document.getElementById('filteredCount').innerText = `${filtered.length} ${filtered.length === 1 ? 'link' : 'links'}`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="inbox"></i>
+                        <p style="font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">No links found</p>
+                        <p style="font-size: 0.8rem;">Create your first short URL or hosted HTML page on the left.</p>
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const cleanLink = window.location.origin + window.location.pathname + "#" + item.id;
+                const isHtml = item.url.startsWith('data:text/html');
+                const displayUrl = isHtml ? "Hosted HTML5 Document (Base64 Encoded)" : item.url;
+                const encodedPayload = btoa(unescape(encodeURIComponent(item.url)));
+
+                return `
+                    <div class="link-item">
+                        <div class="link-item-top">
+                            <div class="slug-badge-group">
+                                <a href="${cleanLink}" target="_blank" class="slug-title" title="Open Link">
+                                    <span>#${item.id}</span>
+                                    <i data-lucide="external-link" size="13"></i>
+                                </a>
+                                <span class="type-pill ${isHtml ? 'html' : 'url'}">${isHtml ? 'HTML Page' : 'Redirect'}</span>
+                            </div>
+                            <div class="metrics-pills">
+                                <span class="metric-chip today" title="Clicks Today">
+                                    <i data-lucide="flame" size="12"></i> ${item.todayClicks}
+                                </span>
+                                <span class="metric-chip total" title="Lifetime Clicks">
+                                    <i data-lucide="mouse-pointer-click" size="12"></i> ${item.totalClicks}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="link-destination" title="${isHtml ? 'Custom HTML Code' : item.url}">${displayUrl}</div>
+
+                        <div class="link-meta-footer">
+                            <span class="timestamp-text">Created ${item.created}</span>
+                            <div class="card-actions">
+                                <button class="icon-btn copy" onclick="copyToClipboard('${cleanLink}')" title="Copy Short Link">
+                                    <i data-lucide="copy" size="13"></i> Copy
+                                </button>
+                                <button class="icon-btn qr" onclick="openQrModal('${item.id}', '${cleanLink}')" title="Generate QR Code">
+                                    <i data-lucide="qr-code" size="13"></i> QR
+                                </button>
+                                <button class="icon-btn edit" onclick="startEdit('${item.id}', '${encodedPayload}')" title="Edit Link">
+                                    <i data-lucide="pencil" size="13"></i> Edit
+                                </button>
+                                <button class="icon-btn del" onclick="deleteLink('${item.id}')" title="Delete Link">
+                                    <i data-lucide="trash-2" size="13"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        };
+
+        // --- Edit & Reset Helpers ---
+        window.startEdit = (id, encodedUrl) => {
+            editingSlug = id;
+            const url = decodeURIComponent(escape(atob(encodedUrl)));
+
+            if (url.startsWith('data:text/html')) {
+                switchMode('html');
+                try {
+                    const base64Code = url.split(',')[1];
+                    document.getElementById('htmlCodeInput').value = decodeURIComponent(escape(atob(base64Code)));
+                } catch (e) {
+                    document.getElementById('htmlCodeInput').value = "";
+                    showToast("Could not decode HTML content", "error");
+                }
+            } else {
+                switchMode('url');
+                document.getElementById('longUrl').value = url;
+            }
+
+            document.getElementById('customSlug').value = id;
+            document.getElementById('formTitle').innerHTML = `<i data-lucide="edit-3" size="18" color="#f59e0b"></i><span>Editing #${id}</span>`;
+            document.getElementById('mainBtn').innerHTML = `<i data-lucide="save" size="18"></i><span>Save Changes</span>`;
+            document.getElementById('cancelEdit').classList.remove('hidden');
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.resetForm = () => {
+            editingSlug = null;
+            document.getElementById('longUrl').value = '';
+            document.getElementById('htmlCodeInput').value = '';
+            document.getElementById('customSlug').value = '';
+            document.getElementById('fileNameDisplay').innerText = 'No file selected';
+            document.getElementById('htmlFile').value = '';
+            
+            document.getElementById('formTitle').innerHTML = `<i data-lucide="sparkles" size="18" color="#8b5cf6"></i><span>Create New Short Link</span>`;
+            document.getElementById('mainBtn').innerHTML = `<i data-lucide="rocket" size="18"></i><span>Publish Link</span>`;
+            document.getElementById('cancelEdit').classList.add('hidden');
+            lucide.createIcons();
+        };
+
+        window.deleteLink = async (id) => {
+            if (confirm(`Are you sure you want to permanently delete "#${id}"?`)) {
+                try {
+                    await remove(ref(db, 'links/' + id));
+                    showToast(`Deleted #${id}`, "info");
+                    if (editingSlug === id) resetForm();
+                } catch (e) {
+                    showToast("Failed to delete link", "error");
+                }
+            }
+        };
+
+        // --- QR Code Generator Modal ---
+        window.openQrModal = (slug, fullUrl) => {
+            currentQrSlug = slug;
+            document.getElementById('qrSlugLabel').innerText = `#${slug}`;
+            const qrContainer = document.getElementById('qrcode-box');
+            qrContainer.innerHTML = '';
+
+            new QRCode(qrContainer, {
+                text: fullUrl,
+                width: 200,
+                height: 200,
+                colorDark: "#06080d",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            document.getElementById('qrModal').classList.remove('hidden');
+        };
+
+        window.closeQrModal = () => {
+            document.getElementById('qrModal').classList.add('hidden');
+        };
+
+        window.downloadQrCode = () => {
+            const img = document.querySelector('#qrcode-box img');
+            const canvas = document.querySelector('#qrcode-box canvas');
+            const dataUrl = img && img.src ? img.src : (canvas ? canvas.toDataURL("image/png") : null);
+
+            if (!dataUrl) return showToast("QR image not ready", "error");
+
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `rudralink-${currentQrSlug}-qr.png`;
+            a.click();
+            showToast("QR Code downloaded!", "success");
+        };
+
+        // --- Clipboard Helper ---
+        window.copyToClipboard = (txt) => {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(txt)
+                    .then(() => showToast("Link copied to clipboard!", "success"))
+                    .catch(() => fallbackCopy(txt));
+            } else {
+                fallbackCopy(txt);
+            }
+        };
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Link copied to clipboard!", "success");
+            } catch (err) {
+                showToast("Failed to copy link", "error");
+            }
+            document.body.removeChild(textArea);
+        }
+    </script>
+</body>
+</html>
